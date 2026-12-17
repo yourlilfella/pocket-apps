@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff5ed">
+  <title>21 点 · Pocket Apps</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="game.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <nav>
+      <a href="../index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        Pocket Apps
+      </a>
+      <button id="rules">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.3 12 14m0 3h.01"/></svg>
+        玩法
+      </button>
+    </nav>
+    <main>
+      <section id="setup">
+        <header>
+          <svg viewBox="0 0 500 205" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x2=".93" y2=".4">
+                <stop stop-color="#d2f0e8"/><stop offset=".55" stop-color="#e6f5e7"/><stop offset="1" stop-color="#fff2cf"/>
+              </linearGradient>
+              <g id="spark"><path d="M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11" fill="currentColor"/></g>
+              <g id="chip">
+                <ellipse rx="31" ry="11" cy="5" fill="#144336" opacity=".55"/>
+                <path d="M-31-6h62V3a31 11 0 0 1-62 0Z" fill="currentColor"/>
+                <path d="M-24 1v9M-9 4v10M9 4v10M24 1v9" stroke="#fff6dc" stroke-width="7"/>
+                <ellipse rx="31" ry="11" cy="-6" fill="currentColor"/>
+                <ellipse rx="31" ry="11" cy="-6" fill="white" opacity=".22"/>
+                <ellipse rx="21" ry="7" cy="-6" fill="none" stroke="#fff4d4" stroke-width="1.5"/>
+              </g>
+            </defs>
+            <rect width="500" height="205" fill="url(#sky)"/>
+            <circle cx="425" cy="67" r="50" fill="#ffda74" opacity=".32"/>
+            <circle cx="425" cy="67" r="37" fill="#ffca60"/>
+            <path fill="#fff" opacity=".85" d="M440 86q1-9 12-10c6-22 35-18 35-3q14-3 18 13zM204 60q3-8 12-6c5-16 22-13 26-3q12-2 14 9z"/>
+            <path fill="#a3d6ae" d="M0 154Q60 129 172 155T376 134Q420 115 500 119V205H0Z"/>
+            <path fill="#68b68d" d="M0 142Q65 135 189 172T388 150L500 128V205H0Z"/>
+            <path fill="#237e61" d="M0 197Q85 178 162 181Q249 182 337 153T500 147V205H0Z"/>
+            <path fill="none" stroke="#f8e4ac" stroke-width="2" d="M126 206Q260 197 346 168T506 164"/>
+            <ellipse cx="356" cy="177" rx="113" ry="14" fill="#125741" opacity=".55"/>
+            <g transform="translate(265 53) rotate(-13)">
+              <rect y="5" width="99" height="134" rx="11" fill="#96b9a8"/>
+              <rect width="99" height="134" rx="11" fill="#fffef9" stroke="#b5cdbf"/>
+              <path d="M10 12v20m14-20L11 23l13 9" stroke="#d74d49" stroke-width="4" stroke-linejoin="round" fill="none"/>
+              <path id="heart" d="M50 58C35 38 11 59 50 87C89 59 65 38 50 58" fill="#e45750"/>
+              <use href="#heart" transform="translate(.5 22) scale(.33)"/>
+            </g>
+            <g transform="translate(354 29) rotate(12)">
+              <rect y="5" width="101" height="137" rx="11" fill="#a7c8b6"/>
+              <rect width="101" height="137" rx="11" fill="#fffefa" stroke="#b5cdbf"/>
+              <g fill="#143f39">
+                <path id="ace" d="M8 32l8-21h5l8 21h-5l-1.5-5h-8L13 32zm8-9h5l-2.5-8z" fill-rule="evenodd"/>
+                <path id="spade" d="M51 39C46 49 22 59 24 75C25 87 40 92 49 80Q49 90 42 97H60Q53 90 53 80C62 92 77 87 78 75C80 59 56 49 51 39"/>
+                <use href="#spade" transform="translate(5 26) scale(.26)"/>
+                <use href="#ace" transform="translate(101 137) rotate(180)"/>
+              </g>
+            </g>
+            <use href="#chip" x="283" y="179" color="#c8443e"/>
+            <use href="#chip" x="283" y="168" color="#c8443e"/>
+            <use href="#chip" x="283" y="157" color="#c8443e"/>
+            <use href="#chip" x="329" y="185" color="#e59821"/>
+            <use href="#chip" x="329" y="174" color="#e59821"/>
+            <use href="#spark" x="247" y="98" color="#e5ac32"/>
+            <use href="#spark" x="339" y="22" color="#509f7d"/>
+            <use href="#spark" x="463" y="132" color="white"/>
+          </svg>
+          <div><h1>21 点</h1><p>越接近 21 点越好，别爆牌！</p></div>
+        </header>
+        <form id="buyin">
+          <label for="initial">初始本金</label>
+          <div class="field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>
+            <input id="initial" required inputmode="numeric" autocomplete="off" maxlength="13" value="5,000">
+            枚筹码
+          </div>
+          <div class="presets">
+            <button type="button">1,000</button><button type="button">5,000</button>
+            <button type="button">10,000</button><button type="button">50,000</button>
+          </div>
+          <p class="error" role="alert" id="error"></p>
+          <button class="primary">开始游戏 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          <p class="note">筹码面额随本金调整 · 仅使用虚拟筹码</p>
+        </form>
+      </section>
+      <section hidden id="game">
+        <div id="stats">
+          <div>可用筹码<strong id="balance"></strong></div>
+          <div>本局下注<strong id="stake"></strong></div>
+          <div>累计盈亏<strong id="profit"></strong></div>
+        </div>
+        <div id="felt">
+          <div id="dealer"></div>
+          <div class="print"><b>天生 21 点赔 3:2</b><span>庄家 16 点及以下要牌，17 点停牌（含软 17）</span></div>
+          <div id="player"></div>
+        </div>
+        <div id="panel">
+          <div id="betting">
+            <div class="betrow">
+              <label for="amount">下注</label>
+              <input id="amount" inputmode="numeric" placeholder="0" maxlength="15" autocomplete="off">
+              <button id="all">全押</button><button id="undo">撤销</button><button id="clear">清空</button>
+            </div>
+            <div id="chips"></div>
+            <p id="betHint" class="note" role="status"></p>
+            <div class="buttons">
+              <button id="repeat">同上局</button><button id="deal" class="primary">发牌</button>
+            </div>
+          </div>
+          <div id="play" hidden>
+            <p id="turn" role="status"></p>
+            <div id="actions" class="buttons">
+              <button data-action="hit" class="primary">要牌</button>
+              <button data-action="stand" class="gold">停牌</button>
+              <button data-action="double">加倍</button>
+              <button data-action="split">分牌</button>
+              <button data-action="surrender">投降</button>
+            </div>
+            <div id="insurance" class="buttons">
+              <button data-action="decline">不买</button><button data-action="insure" class="primary"></button>
+            </div>
+            <div id="result" class="buttons">
+              <button id="next">重新下注</button><button id="again" class="primary"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <button id="reset" hidden>重新设置本金</button>
+  </div>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">21 点玩法</h2>
+    <p>用 6 副牌和庄家比点数，越接近 21 点越好。超过 21 点立即输。J、Q、K 算 10 点，A 算 1 或 11 点。软 17 指有一张 A 算 11 点的 17 点。</p>
+    <p><b>庄家</b>　明牌为 A 或 10 点时先检查是否天生 21 点。16 点及以下必须要牌，17 点及以上停牌，含软 17。</p>
+    <p><b>赔率</b>　起手 A 加 10 点为天生 21 点，赢 1.5 倍下注。普通赢牌赚 1 倍，平局退回下注。分牌后的 21 点算普通牌。</p>
+    <p><b>要牌 / 停牌</b>　再要一张，或保留当前点数。达到 21 点自动停牌。</p>
+    <p><b>加倍</b>　两张牌时可追加等额筹码，只补一张。分牌后也能加倍。</p>
+    <p><b>分牌</b>　两张同点值的牌可再押一份，拆成两手依次玩，最多四手。分 A 后每手只补一张，不能再分。</p>
+    <p><b>保险</b>　庄家明牌为 A 时，可用下注的一半买保险。庄家天生 21 点则保险赔 2:1，否则失去保险费。</p>
+    <p><b>投降</b>　庄家排除天生 21 点后，未分牌的起手可放弃，收回一半下注。</p>
+    <p>每局至少押 1 枚，按整数下注。结算保留半枚筹码。关闭或离开页面后本局不保存。</p>
+    <form method="dialog"><button class="primary">知道了</button></form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">重新设置本金？</h2>
+    <p>当前牌局、筹码和累计盈亏都会清空。</p>
+    <form method="dialog" class="buttons"><button>继续玩</button><button value="reset" class="primary">重新设置</button></form>
+  </dialog>
+</body>
+</html>
