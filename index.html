@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1f6ef">
+  <title>Pocket Apps · 口袋小工具</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100svh;
+      background: radial-gradient(ellipse at 90% 5%, #fff5d9, transparent 55%),
+                  radial-gradient(ellipse at 5% 90%, #d5ede4, transparent 58%), #f1f6ef;
+      font: 16px/1.6 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #163e35;
+    }
+    main { width: min(90%, 760px); margin: auto; padding: clamp(50px, 13vh, 128px) 0; }
+    header, a { display: flex; gap: 16px; align-items: center; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(30px, 6vw, 42px); letter-spacing: -.035em; }
+    header svg { width: 1em; height: 1em; font-size: 48px; }
+    a {
+      margin-top: 28px; background: #fff; border-radius: 22px; padding: clamp(16px, 4vw, 26px);
+      box-shadow: 0 16px 42px -19px #194a3936; color: inherit; text-decoration: none;
+    }
+    a:hover, a:focus-visible { outline: 2px solid #238165; outline-offset: 3px; }
+    a svg { flex: none; width: clamp(52px, 13vw, 86px); border-radius: 22%; }
+    h2 { font-size: clamp(18px, 4vw, 23px); }
+    p { font-size: 15px; color: #526e65; margin-top: 4px; }
+    span { margin-left: auto; color: #15745b; font-size: 28px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect width="48" height="48" rx="14" fill="#116653"/>
+        <circle cx="29" cy="17" r="7" fill="#ffcd68"/>
+        <path d="M10 19q14 6 28 0v8q0 7-14 12-14-5-14-12z" fill="#d6f4e4"/>
+      </svg>
+      <h1>Pocket Apps</h1>
+    </header>
+    <a href="./work-timer/index.html">
+      <svg viewBox="0 0 80 80" aria-hidden="true">
+        <rect width="80" height="80" fill="#dbf2e8"/>
+        <circle cx="55" cy="26" r="14" fill="#ffc954"/>
+        <path d="M0 56Q57 32 80 38V80H0Z" fill="#a8d687"/>
+        <path d="M0 39Q37 42 80 75V80H0Z" fill="#43956c"/>
+        <circle cx="32" cy="42" r="20" fill="#fffefa" stroke="#185b4b" stroke-width="4"/>
+        <path d="M32 30V42L41 47" stroke="#185b4b" fill="none" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h2>上班激励器</h2>
+        <p>倒数下班时间，看看今天赚了多少工资和 Super。</p>
+      </div>
+      <span aria-hidden="true">›</span>
+    </a>
+  </main>
+</body>
+</html>
