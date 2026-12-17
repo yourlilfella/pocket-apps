@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ecf4ed">
-  <title>上班激励器</title>
+  <title data-alt="Work Timer">上班激励器</title>
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -18,8 +18,9 @@
       font-variant-numeric: tabular-nums;
     }
     h1, p, dl, dd { margin: 0; }
+    .shell { width: min(100%, 480px); }
     main {
-      width: min(100%, 480px); container-type: inline-size;
+      container-type: inline-size;
       background: #fff; border-radius: 28px; overflow: hidden;
       box-shadow: 0 22px 64px -18px #274f4433, 0 3px 10px #274f4409;
     }
@@ -90,7 +91,7 @@
     dt { gap: 10px; font-size: 15px; font-weight: 600; }
     dt .icon { color: #13745a; background: #e2f5eb; width: 38px; height: 38px; padding: 8px; border-radius: 12px; }
     .row + .row dt .icon { color: #ac6719; background: #fff2d6; }
-    dt span { color: var(--muted); font-size: 12px; font-weight: 500; margin-left: -5px; }
+    dt span:not([data-alt]) { color: var(--muted); font-size: 12px; font-weight: 500; margin-left: -5px; }
     dd {
       margin-left: auto; font-size: clamp(24px, 7.5cqi, 36px); line-height: 1.2;
       font-weight: 700; letter-spacing: -.02em; overflow-wrap: anywhere;
@@ -106,7 +107,7 @@
       form, section { padding: 22px 6%; }
       dt { gap: 6px; font-size: 14px; }
       dt .icon { width: 30px; height: 30px; padding: 6px; border-radius: 9px; }
-      dt span { margin-left: -2px; font-size: 11px; }
+      dt span:not([data-alt]) { margin-left: -2px; font-size: 11px; }
       .field { padding: 0 12px; }
       dl { margin: 12px 0; }
     }
@@ -114,9 +115,36 @@
       body { padding-block: 14px; }
       main { border-radius: 22px; }
     }
+    nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    nav a, #language {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 12px; min-height: 44px; width: auto; border-radius: 14px;
+      background: transparent; color: var(--green); text-decoration: none;
+      font: 600 15px/1.5 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: normal;
+    }
+    nav a:hover, #language:hover { background: #ffffffa8; }
+    nav .icon { width: 18px; height: 18px; }
+    @media (max-height: 750px) {
+      body { padding-block: 8px; }
+      .entry + .entry { margin-top: 14px; }
+      form button { margin-top: 20px; }
+      .note { margin-top: 12px; }
+    }
   </style>
 </head>
 <body>
+  <div class="shell">
+  <nav>
+    <a id="apps" href="../index.html">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      Pocket Apps
+    </a>
+    <button id="language" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>
+      <span id="targetLang" lang="en-AU">English</span>
+    </button>
+  </nav>
   <main>
     <header>
       <svg class="scene" viewBox="0 0 500 205" aria-hidden="true">
@@ -160,65 +188,65 @@
         <use href="#daisy" x="437" y="192"/><use href="#daisy" x="464" y="171"/><use href="#daisy" x="288" y="162"/>
       </svg>
       <div class="heading" id="intro">
-        <h1>上班激励器</h1>
-        <p class="schedule">每两周 10 个工作日</p>
+        <h1 data-alt="Work Timer">上班激励器</h1>
+        <p class="schedule" data-alt="10 workdays per fortnight">每两周 10 个工作日</p>
       </div>
       <div class="heading" id="countdown" hidden>
-        <p id="remaining">距离下班还有</p>
+        <p id="remaining" data-alt="Time left in your shift">距离下班还有</p>
         <div id="left" role="timer" aria-labelledby="remaining"></div>
       </div>
     </header>
 
     <form id="setup" novalidate autocomplete="off">
       <div class="entry">
-        <label for="annual">税前年薪 <span>（不含 Super）</span></label>
+        <label for="annual" data-alt="Gross annual salary ">税前年薪 <span data-alt="(excl. super)">（不含 Super）</span></label>
         <div class="field">
           <span aria-hidden="true">$</span>
-          <input id="annual" type="text" inputmode="decimal" placeholder="例如 78,000" required aria-describedby="annualError" maxlength="24">
+          <input id="annual" type="text" inputmode="decimal" data-alt-placeholder="e.g. 78,000" placeholder="例如 78,000" required aria-describedby="annualError" maxlength="24">
           <span class="unit">AUD</span>
         </div>
-        <p role="alert" class="error" id="annualError" hidden>请输入大于 0 的税前年薪，最多两位小数。</p>
+        <p role="alert" class="error" id="annualError" hidden data-alt="Enter a gross annual salary above zero with up to two decimal places.">请输入大于 0 的税前年薪，最多两位小数。</p>
       </div>
       <div class="entry">
-        <label for="takeHome">税后双周收入</label>
+        <label for="takeHome" data-alt="Fortnightly take-home pay">税后双周收入</label>
         <div class="field">
           <span aria-hidden="true">$</span>
-          <input id="takeHome" type="text" inputmode="decimal" placeholder="例如 2,400" required aria-describedby="takeHomeError" maxlength="24">
+          <input id="takeHome" type="text" inputmode="decimal" data-alt-placeholder="e.g. 2,400" placeholder="例如 2,400" required aria-describedby="takeHomeError" maxlength="24">
           <span class="unit">AUD</span>
         </div>
-        <p role="alert" class="error" id="takeHomeError" hidden>请输入大于 0 的税后双周收入，最多两位小数。</p>
+        <p role="alert" class="error" id="takeHomeError" hidden data-alt="Enter your fortnightly take-home pay as a positive amount with up to two decimal places.">请输入大于 0 的税后双周收入，最多两位小数。</p>
       </div>
       <div class="entry">
-        <label for="hours">每两周总工时 <span id="daily" aria-live="polite"></span></label>
+        <label for="hours" data-alt="Hours per fortnight ">每两周总工时 <span id="daily" aria-live="polite"></span></label>
         <div class="field">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>
-          <input id="hours" type="text" inputmode="decimal" placeholder="例如 70" required aria-describedby="hoursError" maxlength="8">
-          <span class="unit" style="flex:none">小时</span>
+          <input id="hours" type="text" inputmode="decimal" data-alt-placeholder="e.g. 70" placeholder="例如 70" required aria-describedby="hoursError" maxlength="8">
+          <span class="unit" style="flex:none" data-alt="hours">小时</span>
         </div>
-        <p role="alert" class="error" id="hoursError" hidden>请输入大于 0 且不超过 240 的总工时，最多两位小数。</p>
+        <p role="alert" class="error" id="hoursError" hidden data-alt="Enter more than 0 and up to 240 hours, with up to two decimal places.">请输入大于 0 且不超过 240 的总工时，最多两位小数。</p>
       </div>
       <button type="submit">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z"/></svg>
-        开始上班
+        <span data-alt="Start shift">开始上班</span>
       </button>
       <p class="note">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8M12 15C5 15 3 11 3 6c7 0 9 4 9 9Zm0-3c0-6 3-9 9-9 0 6-3 9-9 9Z"/></svg>
-        Super 按税前年薪的 12% 计算
+        <span data-alt="Super is 12% of your gross annual salary">Super 按税前年薪的 12% 计算</span>
       </p>
       <noscript>请用支持 JavaScript 的浏览器打开这个文件。</noscript>
     </form>
 
-    <section id="shift" hidden aria-label="本次上班">
+    <section id="shift" hidden data-alt-label="Current shift" aria-label="本次上班">
       <div class="timing">
-        <p>已上班 <span id="elapsed">00:00:00</span></p>
+        <p data-alt="Time worked ">已上班 <span id="elapsed">00:00:00</span></p>
         <span id="status" role="status"></span>
       </div>
-      <progress id="progress" value="0" aria-label="今日工作进度"></progress>
+      <progress id="progress" value="0" data-alt-label="Shift progress" aria-label="今日工作进度"></progress>
       <dl>
         <div class="row">
           <dt>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6"/><path d="M21 12h-4a2 2 0 0 0 0 4h4"/></svg>
-            税后收入
+            <span data-alt="Net pay">税后收入</span>
           </dt>
           <dd id="net"></dd>
         </div>
@@ -236,13 +264,41 @@
       </button>
       <button type="button" id="reset">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3.5 11A8.5 8.5 0 1 1 5 17"/></svg>
-        重新设置
+        <span data-alt="Reset">重新设置</span>
       </button>
     </section>
   </main>
+  </div>
   <script>
     'use strict';
     const byId = id => document.getElementById(id);
+    let english = document.documentElement.lang === 'en-AU';
+    const t = (zh, en) => english ? en : zh;
+    // Keep the same shift and form elements, including any unsaved input.
+    const timerRoot = new URL(english ? '../' : './', location.href);
+    if (location.protocol.startsWith('http')) byId('apps').href = new URL('../', timerRoot);
+    byId('language').addEventListener('click', () => {
+      english = !english;
+      document.documentElement.lang = t('zh-CN', 'en-AU');
+      byId('targetLang').lang = t('en-AU', 'zh-CN');
+      byId('targetLang').textContent = t('English', '中文');
+      for (const element of document.querySelectorAll('[data-alt]')) {
+        const text = element.firstChild;
+        [text.nodeValue, element.dataset.alt] = [element.dataset.alt, text.nodeValue];
+      }
+      for (const input of document.querySelectorAll('[data-alt-placeholder]')) {
+        [input.placeholder, input.dataset.altPlaceholder] = [input.dataset.altPlaceholder, input.placeholder];
+      }
+      for (const element of document.querySelectorAll('[data-alt-label]')) {
+        const label = element.getAttribute('aria-label');
+        element.setAttribute('aria-label', element.dataset.altLabel);
+        element.dataset.altLabel = label;
+      }
+      if (location.protocol === 'https:' || location.protocol === 'http:') {
+        try { history.replaceState(null, '', new URL(t('./', 'en/'), timerRoot)); } catch {}
+      }
+      render();
+    });
     const workdays = 10;
     const dailySeconds = hours => Math.round(hours * 3600 / workdays);
     const storageKey = 'workTimer.v2';
@@ -302,7 +358,7 @@
       const seconds = Math.floor(ms / 1000);
       const done = seconds === daySeconds;
       const running = shift.start !== null && !done;
-      const status = done ? '下班啦！' : running ? '上班中' : '已暂停';
+      const status = done ? t('下班啦！', 'Shift over!') : running ? t('上班中', 'Working') : t('已暂停', 'Paused');
       if (byId('status').textContent !== status) byId('status').textContent = status;
       byId('left').textContent = clock(daySeconds - seconds);
       byId('elapsed').textContent = clock(seconds);
@@ -313,7 +369,7 @@
       byId('shift').classList.toggle('paused', !running && !done);
       byId('actionIcon').setAttribute('d', done ? 'M11 5l-7 7 7 7M4 12h16' :
         running ? 'M5 4h4v16H5zM15 4h4v16h-4z' : 'M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z');
-      byId('actionText').textContent = done ? '返回首页' : running ? '暂停上班' : '恢复上班';
+      byId('actionText').textContent = done ? t('返回首页', 'Back to home') : running ? t('暂停上班', 'Pause shift') : t('恢复上班', 'Resume shift');
       byId('reset').hidden = done;
       if (running) timer = setTimeout(render, 1000 - ms % 1000);
     }
@@ -324,7 +380,7 @@
     }
     function updateDaily() {
       const hours = readAmount(byId('hours'));
-      byId('daily').textContent = hours ? '每天 ' + clock(dailySeconds(hours)) : '';
+      byId('daily').textContent = hours ? t('每天 ', 'Daily ') + clock(dailySeconds(hours)) : '';
     }
     function readAmount(input) {
       if (input.id === 'hours') {
@@ -381,7 +437,7 @@
       render();
     });
     byId('reset').addEventListener('click', () => {
-      if (confirm('清零本次计时和收入，返回工资设置？')) reset();
+      if (confirm(t('清零本次计时和收入，返回工资设置？', 'Reset the timer and earnings for this shift and return to pay settings?'))) reset();
     });
 
     try {
