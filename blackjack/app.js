@@ -9,20 +9,75 @@ const parse = el => {
   return /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value) ? Number(value.replaceAll(',', '')) : 0;
 };
 let game, timer, historyBets, drag;
+// Keep sounds short and local. A browser may block audio until a user gesture.
+let audio;
+function enableAudio() {
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    audio ??= new Audio();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+  } catch { /* Play silently when the device has no available audio output. */ }
+}
+function sound(type) {
+  if (!audio || audio.state === 'closed') return;
+  const now = audio.currentTime;
+  function pulse(hz, delay, level, length) {
+    const tone = audio.createOscillator(), volume = audio.createGain();
+    const start = now + delay;
+    tone.frequency.value = hz;
+    volume.gain.setValueAtTime(0, start);
+    volume.gain.linearRampToValueAtTime(level, start + .002);
+    volume.gain.exponentialRampToValueAtTime(.0001, start + length);
+    tone.connect(volume).connect(audio.destination);
+    tone.start(start);
+    tone.stop(start + length);
+  }
+  if (type === 'chip') {
+    pulse(1070, 0, .048, .075);
+    pulse(2080, .003, .022, .052);
+    pulse(765, .035, .033, .066);
+    return;
+  }
+  const noise = audio.createBuffer(1, Math.ceil(.115 * audio.sampleRate), audio.sampleRate);
+  const samples = noise.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = 2 * Math.random() - 1;
+  const source = audio.createBufferSource(), filter = audio.createBiquadFilter();
+  const volume = audio.createGain();
+  source.buffer = noise;
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(3200, now);
+  filter.frequency.exponentialRampToValueAtTime(900, now + .1);
+  volume.gain.setValueAtTime(0, now);
+  volume.gain.linearRampToValueAtTime(.075, now + .025);
+  volume.gain.exponentialRampToValueAtTime(.0001, now + .115);
+  source.connect(filter).connect(volume).connect(audio.destination);
+  source.start();
+  pulse(360, .11, .029, .048);
+}
+
+function paintCards() {
+  $('coverKing').setAttribute('href', Artwork.card('K', '♥'));
+  $('coverAce').setAttribute('href', Artwork.card('A', '♠'));
+  $('deck').style.backgroundImage = 'url(' + Artwork.card() + ')';
+}
+paintCards();
+
 const initial = $('initial'), amount = $('amount'), chips = $('chips');
 const presets = document.querySelectorAll('.presets button');
 const actions = document.querySelectorAll('[data-action]');
 
 $('rules').onclick = () => $('help').showModal();
-$('reset').onclick = () => {
-  $('confirm').returnValue = '';
-  $('confirm').showModal();
-};
-$('confirm').onclose = () => {
-  if ($('confirm').returnValue === 'reset') showSetup();
+$('reset').onclick = () => $('confirm').showModal();
+$('confirm').querySelector('form').onsubmit = e => {
+  if (e.submitter?.value !== 'reset') return;
+  e.preventDefault();
+  $('confirm').close();
+  showSetup();
 };
 function showSetup() {
   clearTimeout(timer);
+  moving = false;
   $('setup').hidden = false;
   $('game').hidden = $('reset').hidden = true;
   game = null;
@@ -49,6 +104,7 @@ $('buyin').onsubmit = e => {
     $('error').textContent = '请输入 1 到 999,999,999 之间的整数。';
     return;
   }
+  enableAudio();
   initial.value = format(bank);
   game = new Game(bank);
   $('setup').hidden = true;
@@ -57,6 +113,7 @@ $('buyin').onsubmit = e => {
   for (const n of denominations(bank)) {
     const chip = document.createElement('button');
     chip.className = 'chip';
+    chip.style.backgroundImage = 'url(' + Artwork.chip(chips.children.length) + ')';
     chip.value = n;
     chip.setAttribute('aria-label', '下注 ' + format(n));
     const label = n >= 1000000 ? n / 1000000 + 'M' : n >= 1000 ? n / 1000 + 'k' : n;
@@ -118,6 +175,7 @@ function updateBet() {
 
 function setBet(n) {
   if (game.phase !== 'betting' || n > game.balance) return;
+  if (n > 0) sound('chip');
   historyBets.push(amount.value);
   amount.value = n ? format(n) : '';
   updateBet();
@@ -157,7 +215,6 @@ window.addEventListener('pointermove', e => {
     // Captured pointers can also generate a click after a drag.
     drag.chip.dragged = true;
     drag.ghost = drag.chip.cloneNode(true);
-    drag.ghost.style.setProperty('--color', getComputedStyle(drag.chip).getPropertyValue('--color'));
     drag.ghost.classList.add('drag');
     drag.ghost.setAttribute('aria-hidden', 'true');
     $('game').append(drag.ghost);
@@ -181,6 +238,8 @@ window.addEventListener('pointercancel', finishDrag);
 function deal() {
   const bet = parse(amount);
   if (game.phase !== 'betting' || !bet || bet > game.balance) return;
+  enableAudio();
+  seen.delete(back);
   game.deal(bet);
   $('betting').hidden = true;
   $('play').hidden = false;
@@ -196,6 +255,7 @@ $('again').onclick = () => {
 };
 for (const button of actions) {
   button.onclick = () => {
+    if (moving || !game.can(button.dataset.action)) return;
     game.act(button.dataset.action);
     render();
   };
@@ -203,42 +263,99 @@ for (const button of actions) {
 
 const suits = { '♥': '红心', '♦': '方块', '♣': '梅花', '♠': '黑桃' };
 const seen = new WeakSet();
-function cardHTML(card) {
-  if (!card) return '<div class="card back" role="img" aria-label="暗牌"></div>';
-  const { rank, suit } = card;
-  const corner = '<i>' + rank + '<br>' + suit + '</i>';
-  const css = ('♥♦'.includes(suit) ? ' red' : '') + (seen.has(card) ? '' : ' new');
-  seen.add(card);
-  return '<div class="card' + css + '" role="img" aria-label="' + suits[suit] + rank + '">' +
-    corner + '<span>' + suit + '</span>' + corner + '</div>';
+const back = {};
+let moving = false;
+
+function cardHTML(card, incoming) {
+  if (!seen.has(card)) return '<div class="card waiting" aria-hidden="true"></div>';
+  const name = card === back ? '暗牌' : suits[card.suit] + card.rank;
+  const css = card === incoming ? ' arriving' : '';
+  return '<img class="card' + css + '" draggable="false" alt="' + name +
+    '" src="' + Artwork.card(card.rank, card.suit) + '">';
 }
 
-function handHTML(label, cards, active, info = '') {
-  const { soft, total } = score(cards.filter(Boolean));
-  const points = soft && total < 21 ? (total - 10) + ' / ' + total : total;
+function handHTML(label, cards, active, info, incoming) {
+  const visible = cards.filter(c => c !== back && seen.has(c));
+  const { soft, total } = score(visible);
+  const points = soft && total < 21 ? (total - 10) + ' / ' + total : total || '–';
   return '<div class="hand' + (active ? ' active' : '') + '">' +
     '<div class="caption">' + label + '<b>' + points + '</b></div>' +
-    '<div class="cards" style="--n:' + cards.length + '">' + cards.map(cardHTML).join('') +
+    '<div class="cards" style="--n:' + cards.length + '">' + cards.map(c => cardHTML(c, incoming)).join('') +
     '</div>' + (info ? '<div class="outcome">' + info + '</div>' : '') + '</div>';
 }
 
+function drawTable(incoming) {
+  const { phase, hands, dealer, index } = game;
+  const multi = hands.length > 1;
+  const shown = seen.has(dealer[1]) ? dealer : [dealer[0], back];
+  $('dealer').innerHTML = handHTML('庄家', shown, false, '', incoming);
+  $('player').className = multi ? 'multi' : '';
+  $('player').innerHTML = hands.map((h, i) => {
+    const active = phase === 'playing' && index === i && !moving;
+    let info = '';
+    if (multi) info = phase === 'done' ? h.result + ' ' + signed(h.net) :
+      (score(h.cards.filter(c => seen.has(c))).total > 21 ? '爆牌' : '下注 ' + format(h.bet));
+    return handHTML(multi ? '第 ' + (i + 1) + ' 手' : '你的牌', h.cards, active, info, incoming);
+  }).join('');
+}
+
+function animateCard(card) {
+  const flip = card === game.dealer[1];
+  sound('card');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (flip && !reduced) {
+    const hidden = $('dealer').querySelector('.card:nth-child(2)');
+    hidden.classList.add('fold');
+    timer = setTimeout(() => {
+      seen.add(card);
+      drawTable(card);
+      $('dealer').querySelector('.arriving').classList.add('unfold');
+      timer = setTimeout(() => render(), 125);
+    }, 110);
+    return;
+  }
+  seen.add(card);
+  drawTable(card);
+  if (reduced) {
+    document.querySelector('#felt .arriving').classList.add('appear');
+  } else {
+    const el = document.querySelector('#felt .arriving');
+    const deck = $('deck').getBoundingClientRect(), target = el.getBoundingClientRect();
+    el.style.setProperty('--dx', (deck.left + deck.width / 2 - target.left - target.width / 2) + 'px');
+    el.style.setProperty('--dy', (deck.top + deck.height / 2 - target.top - target.height / 2) + 'px');
+    el.style.setProperty('--scale', deck.width / target.width);
+    el.classList.add('fly');
+  }
+  timer = setTimeout(() => render(), reduced ? 190 : 225);
+}
+
+// Reserve the final card slots so earlier cards never jump when the next one lands.
 function render() {
   clearTimeout(timer);
   showStats();
   const { phase, hands, dealer, index, balance, insurance, insuranceNet, lastBet, net } = game;
-  const done = phase === 'done', revealed = done || phase === 'dealer';
+  const done = phase === 'done';
   const multi = hands.length > 1;
-  $('dealer').innerHTML = handHTML('庄家', revealed ? dealer : [dealer[0], null], false);
-  $('player').className = multi ? 'multi' : '';
-  $('player').innerHTML = hands.map((h, i) => {
-    const active = phase === 'playing' && index === i;
-    let info = '';
-    if (multi) info = done ? h.result + ' ' + signed(h.net) :
-      (score(h.cards).total > 21 ? '爆牌' : '下注 ' + format(h.bet));
-    return handHTML(multi ? '第 ' + (i + 1) + ' 手' : '你的牌', h.cards, active, info);
-  }).join('');
+  let incoming;
+  if (!seen.has(back)) {
+    incoming = [hands[0].cards[0], dealer[0], hands[0].cards[1], back].find(c => !seen.has(c));
+  } else {
+    incoming = hands.flatMap(h => h.cards).find(c => !seen.has(c));
+    if (!incoming && phase === 'dealer') incoming = dealer.find(c => !seen.has(c));
+  }
+  moving = !!incoming;
+  if (moving) {
+    $('insurance').hidden = $('result').hidden = true;
+    $('actions').hidden = false;
+    for (const b of actions) b.disabled = true;
+    $('turn').className = '';
+    $('turn').textContent = incoming === dealer[1] ? '庄家亮牌' : '发牌中…';
+    animateCard(incoming);
+    return;
+  }
+  drawTable();
   $('insurance').hidden = phase !== 'insurance';
-  $('actions').hidden = phase !== 'playing';
+  $('actions').hidden = phase !== 'playing' && phase !== 'dealer';
   $('result').hidden = !done;
   for (const b of actions) b.disabled = !game.can(b.dataset.action);
   const turn = $('turn');
@@ -251,7 +368,7 @@ function render() {
     if (insurance) turn.innerHTML += '<small>保险 ' + signed(insuranceNet) + '</small>';
   } else if (phase === 'dealer') {
     turn.textContent = score(dealer).total > 21 ? '庄家爆牌' : '庄家亮牌';
-    timer = setTimeout(() => { game.dealerStep(); render(); }, 540);
+    timer = setTimeout(() => { game.dealerStep(); render(); }, 405);
   } else {
     const lost = balance < 1;
     const description = multi ? '本局合计' :
@@ -259,7 +376,7 @@ function render() {
     turn.textContent = description + '　' + signed(net);
     turn.className = net > 0 ? 'positive' : net < 0 ? 'negative' : '';
     if (insurance) turn.innerHTML += '<small>含保险 ' + signed(insuranceNet) + '</small>';
-    if (lost) turn.innerHTML += '<small>可用筹码不足 1 枚，请重新设置本金。</small>';
+    if (lost) turn.innerHTML += '<small>可用筹码不足 1 枚，请重新开始。</small>';
     $('next').hidden = lost;
     $('again').hidden = !lost && lastBet > balance;
     $('again').textContent = lost ? '重新开始' : '再押 ' + format(lastBet);

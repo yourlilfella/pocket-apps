@@ -85,20 +85,29 @@ label { font-size:15px; font-weight:650 }
   min-height:calc(1.39 * var(--w)); container-type:inline-size; align-items:center;
 }
 .card {
-  position:relative; flex:0 0 var(--w); aspect-ratio: .72; background:#fffef9;
-  border-radius:calc(var(--w)*.105); color:#173e38; box-shadow:0 2px 0 #d4dcd5,0 4px 7px #05342761;
-  font:700 calc(var(--w)*.28)/1 "Segoe UI",sans-serif; user-select:none;
+  position:relative; flex:0 0 var(--w); width:var(--w); min-width:0; aspect-ratio:.72;
+  user-select:none; image-rendering:pixelated; filter:drop-shadow(0 3px 2px #05342761);
 }
 .card + .card { margin-left:clamp(calc(-1 * var(--w)), (100cqi - var(--n)*var(--w) - 4px) / (var(--n) - 1), 6px) }
-.card.red { color:#d34343 }
-.card i { position:absolute; top:6%; left:6%; font-style:normal; font-size:.88em; text-align:center; line-height:.96 }
-.card i:last-child { inset:auto 6% 6% auto; transform:rotate(180deg) }
-.card span { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:2.35em }
-.card.back { border:3px solid #fffdf2; background:repeating-linear-gradient(45deg,#ffffff42 0,transparent 1px 6px),repeating-linear-gradient(-45deg,#ffffff42 0,transparent 1px 6px),#42629a; outline:1px solid #fff4c2; outline-offset:-6px }
-.back::before { content:"♠"; color:#ffe2a0; position:absolute; inset:0; display:grid; place-items:center; font-size:1.8em }
-.new { animation:deal .27s ease-out }
-@keyframes deal { from { opacity:0; transform:translate(22px,-14px) rotate(7deg) } }
-.empty .card { background:#094c3b33; box-shadow:none; border:1.5px dashed #d5eed467 }
+header image { image-rendering:pixelated; filter:drop-shadow(0 2px 2px #153f3955) }
+#deck {
+  position:absolute; top:12%; right:7%; width:9cqi; aspect-ratio:.72;
+  background-size:100% 100%; image-rendering:pixelated; transform:rotate(10deg);
+  filter:drop-shadow(0 2px 0 #255346) drop-shadow(0 3px 0 #e2e9ce) drop-shadow(0 3px 2px #05342788);
+}
+.waiting { visibility:hidden }
+.arriving { z-index:2 }
+.fly { animation:fly .205s cubic-bezier(.24,.65,.37,1) }
+.fold { animation:fold .11s ease-in forwards }
+.unfold { animation:fold .12s ease-out reverse }
+@keyframes fly {
+  from { transform:translate(var(--dx),var(--dy)) rotate(10deg) scale(var(--scale)) }
+  85% { transform:translateY(-2px) rotate(-2deg) scale(1.03) }
+  to { transform:none }
+}
+@keyframes appear { from { opacity:.1 } }
+@keyframes fold { to { transform:perspective(320px) rotateY(90deg) } }
+.empty .card { border-radius:6px; filter:none; background:#094c3b33; box-shadow:none; border:1.5px dashed #d5eed467 }
 .empty .card + .card { margin-left:6px }
 #target { width:min(66cqi,270px); min-height:clamp(65px,19cqi,90px); display:grid; place-content:center; border:1.5px dashed #ffe5b889; border-radius:18px; color:#faeac3; font-size:14px; background:#003c3026 }
 #target strong { font-size:clamp(20px,6cqi,26px); line-height:1.2; overflow-wrap:anywhere }
@@ -114,18 +123,13 @@ label { font-size:15px; font-weight:650 }
 .betrow button { min-height:42px; font-size:14px; padding:5px 1.65cqi; border-radius:10px }
 #chips { display:flex; justify-content:space-evenly; gap:2cqi; margin:4.5cqi 0 0 }
 .chip {
-  --color:#217d70; width:15.6cqi; min-height:0; aspect-ratio:1; flex:none; position:relative;
-  padding:0; border-radius:50%; background:repeating-conic-gradient(from -10deg,#fff9e9 0 20deg,var(--color) 20deg 45deg);
-  border:1px solid var(--color); box-shadow:0 3px 0 color-mix(in srgb,var(--color),black 23%),0 5px 8px #153f3929;
+  width:15.6cqi; min-height:0; aspect-ratio:36/38; flex:none; position:relative;
+  padding:0 0 .45em; border-radius:0; background:transparent center/100% 100% no-repeat;
+  image-rendering:pixelated; filter:drop-shadow(0 3px 2px #153f3929);
   color:white; font-size:3.55cqi; font-weight:700; touch-action:none; user-select:none; cursor:grab;
 }
-.chip::before { content:""; position:absolute; inset:10%; border-radius:50%; background:var(--color); outline:1px dashed #ffffff9e; outline-offset:-5px }
-.chip span { position:relative; pointer-events:none }
+.chip span { pointer-events:none; text-shadow:0 1px #0003 }
 .chip.compact span { font-size:.84em }
-.chip:nth-child(2) { --color:#ca5046 }
-.chip:nth-child(3) { --color:#3969ab }
-.chip:nth-child(4) { --color:#87549b }
-.chip:nth-child(5) { --color:#31434c }
 .chip.drag { position:fixed; pointer-events:none; z-index:5; transform:translate(-50%,-60%) rotate(8deg); opacity:.88 }
 #betHint { min-height:20px; margin-top:14px }
 #deal { flex:2 }
@@ -153,7 +157,8 @@ dialog form { margin-top:20px }
   .chip { width:min(15.6cqi,62px); font-size:min(3.55cqi,14px) }
 }
 @media(prefers-reduced-motion:reduce) {
-  * { animation:none !important; transition:none !important }
+  * { transition:none !important }
+  .appear { animation:appear .14s ease-out }
 }
 @media(max-height:620px) {
   #stats,#panel { padding-block:8px }

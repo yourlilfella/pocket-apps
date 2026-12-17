@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eff5ed">
   <title>21 点 · Pocket Apps</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script defer src="game.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
   <div class="shell">
@@ -30,13 +31,13 @@
                 <stop stop-color="#d2f0e8"/><stop offset=".55" stop-color="#e6f5e7"/><stop offset="1" stop-color="#fff2cf"/>
               </linearGradient>
               <g id="spark"><path d="M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11" fill="currentColor"/></g>
-              <g id="chip">
-                <ellipse rx="31" ry="11" cy="5" fill="#144336" opacity=".55"/>
-                <path d="M-31-6h62V3a31 11 0 0 1-62 0Z" fill="currentColor"/>
-                <path d="M-24 1v9M-9 4v10M9 4v10M24 1v9" stroke="#fff6dc" stroke-width="7"/>
-                <ellipse rx="31" ry="11" cy="-6" fill="currentColor"/>
-                <ellipse rx="31" ry="11" cy="-6" fill="white" opacity=".22"/>
-                <ellipse rx="21" ry="7" cy="-6" fill="none" stroke="#fff4d4" stroke-width="1.5"/>
+              <g id="chip" shape-rendering="crispEdges">
+                <path fill="#144336" d="M-29-10H29V9H20V13H-20V9H-29Z"/>
+                <path fill="currentColor" d="M-30-7H30V5H24V9H12V11H-12V9H-24V5H-30Z"/>
+                <path fill="#fff3ce" d="M-26-3h6V7h-6zm14 3h7v10h-7zM5 0h7v10H5zm15-3h6V7h-6z"/>
+                <path fill="currentColor" d="M-30-10H-23V-14H-12V-17H12V-14H23V-10H30V-5H22V-1H12V2H-12V-1H-22V-5H-30Z"/>
+                <path fill="#fff4d4" opacity=".35" d="M-30-10H-23V-14H-12V-17H12V-14H23V-10H30V-5H22V-1H12V2H-12V-1H-22V-5H-30Z"/>
+                <path fill="none" stroke="#fff1bc" stroke-width="2" d="M-18-10H-10V-13H10V-10H18V-5H10V-3H-10V-5H-18Z"/>
               </g>
             </defs>
             <rect width="500" height="205" fill="url(#sky)"/>
@@ -48,23 +49,8 @@
             <path fill="#237e61" d="M0 197Q85 178 162 181Q249 182 337 153T500 147V205H0Z"/>
             <path fill="none" stroke="#f8e4ac" stroke-width="2" d="M126 206Q260 197 346 168T506 164"/>
             <ellipse cx="356" cy="177" rx="113" ry="14" fill="#125741" opacity=".55"/>
-            <g transform="translate(265 53) rotate(-13)">
-              <rect y="5" width="99" height="134" rx="11" fill="#96b9a8"/>
-              <rect width="99" height="134" rx="11" fill="#fffef9" stroke="#b5cdbf"/>
-              <path d="M10 12v20m14-20L11 23l13 9" stroke="#d74d49" stroke-width="4" stroke-linejoin="round" fill="none"/>
-              <path id="heart" d="M50 58C35 38 11 59 50 87C89 59 65 38 50 58" fill="#e45750"/>
-              <use href="#heart" transform="translate(.5 22) scale(.33)"/>
-            </g>
-            <g transform="translate(354 29) rotate(12)">
-              <rect y="5" width="101" height="137" rx="11" fill="#a7c8b6"/>
-              <rect width="101" height="137" rx="11" fill="#fffefa" stroke="#b5cdbf"/>
-              <g fill="#143f39">
-                <path id="ace" d="M8 32l8-21h5l8 21h-5l-1.5-5h-8L13 32zm8-9h5l-2.5-8z" fill-rule="evenodd"/>
-                <path id="spade" d="M51 39C46 49 22 59 24 75C25 87 40 92 49 80Q49 90 42 97H60Q53 90 53 80C62 92 77 87 78 75C80 59 56 49 51 39"/>
-                <use href="#spade" transform="translate(5 26) scale(.26)"/>
-                <use href="#ace" transform="translate(101 137) rotate(180)"/>
-              </g>
-            </g>
+            <image id="coverKing" width="101" height="140" transform="translate(265 53) rotate(-13)"/>
+            <image id="coverAce" width="103" height="143" transform="translate(354 29) rotate(12)"/>
             <use href="#chip" x="283" y="179" color="#c8443e"/>
             <use href="#chip" x="283" y="168" color="#c8443e"/>
             <use href="#chip" x="283" y="157" color="#c8443e"/>
@@ -99,6 +85,7 @@
           <div>累计盈亏<strong id="profit"></strong></div>
         </div>
         <div id="felt">
+          <div id="deck" aria-hidden="true"></div>
           <div id="dealer"></div>
           <div class="print"><b>天生 21 点赔 3:2</b><span>庄家 16 点及以下要牌，17 点停牌（含软 17）</span></div>
           <div id="player"></div>
@@ -135,7 +122,7 @@
         </div>
       </section>
     </main>
-    <button id="reset" hidden>重新设置本金</button>
+    <button id="reset" hidden>重新开始</button>
   </div>
   <dialog id="help" aria-labelledby="helpTitle">
     <h2 id="helpTitle">21 点玩法</h2>
@@ -151,9 +138,9 @@
     <form method="dialog"><button class="primary">知道了</button></form>
   </dialog>
   <dialog id="confirm" aria-labelledby="confirmTitle">
-    <h2 id="confirmTitle">重新设置本金？</h2>
+    <h2 id="confirmTitle">重新开始？</h2>
     <p>当前牌局、筹码和累计盈亏都会清空。</p>
-    <form method="dialog" class="buttons"><button>继续玩</button><button value="reset" class="primary">重新设置</button></form>
+    <form method="dialog" class="buttons"><button>继续玩</button><button value="reset" class="primary">重新开始</button></form>
   </dialog>
 </body>
 </html>
