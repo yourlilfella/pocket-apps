@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eff5ed">
   <title>Blackjack · Pocket Apps</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script defer src="game.js"></script>
   <script defer src="art.js"></script>
   <script defer src="app.js?v=3"></script>
@@ -28,9 +28,24 @@
         <header>
           <svg viewBox="0 0 500 205" aria-hidden="true">
             <defs>
-              <linearGradient id="sky" x2=".93" y2=".4">
-                <stop stop-color="#d2f0e8"/><stop offset=".55" stop-color="#e6f5e7"/><stop offset="1" stop-color="#fff2cf"/>
+              <radialGradient id="velvet" cx=".72" cy=".42" r=".84">
+                <stop stop-color="#20896a"/><stop offset=".51" stop-color="#0c634e"/><stop offset="1" stop-color="#063a36"/>
+              </radialGradient>
+              <linearGradient id="brass">
+                <stop stop-color="#a77b3c"/><stop offset=".25" stop-color="#ffe2a0"/><stop offset=".62" stop-color="#bd8a47"/><stop offset="1" stop-color="#fff1b8"/>
               </linearGradient>
+              <path id="spade" d="M0-9C-3-5-9-2-8 3Q-6 9-1 5L-3 9H3L1 5Q6 9 8 3C9-2 3-5 0-9"/>
+              <path id="heart" d="M0 8C-3 5-12-2-7-7Q-3-10 0-5Q3-10 7-7C12-2 3 5 0 8"/>
+              <path id="diamond" d="M0-10 7 0 0 10-7 0Z"/>
+              <path id="club" d="M-3-1a5 5 0 1 1 6 0A4.5 4.5 0 1 1 1 5L3 9H-3L-1 5A4.5 4.5 0 1 1-3-1"/>
+              <pattern id="suits" width="72" height="72" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)" fill="#c2f0bd">
+                <use href="#diamond" x="18" y="18"/><use href="#spade" x="54" y="18"/>
+                <use href="#club" x="18" y="54"/><use href="#heart" x="54" y="54"/>
+              </pattern>
+              <pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse">
+                <path d="M0 0h1v1H0zM2 2h1v1H2z" fill="white" opacity=".08"/>
+                <path d="M2 0h1v1H2zM0 2h1v1H0z" opacity=".08"/>
+              </pattern>
               <g id="spark"><path d="M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11" fill="currentColor"/></g>
               <g id="chip" shape-rendering="crispEdges">
                 <path fill="#144336" d="M-29-10H29V9H20V13H-20V9H-29Z"/>
@@ -41,15 +56,18 @@
                 <path fill="none" stroke="#fff1bc" stroke-width="2" d="M-18-10H-10V-13H10V-10H18V-5H10V-3H-10V-5H-18Z"/>
               </g>
             </defs>
-            <rect width="500" height="205" fill="url(#sky)"/>
-            <circle cx="425" cy="67" r="50" fill="#ffda74" opacity=".32"/>
-            <circle cx="425" cy="67" r="37" fill="#ffca60"/>
-            <path fill="#fff" opacity=".85" d="M440 86q1-9 12-10c6-22 35-18 35-3q14-3 18 13zM204 60q3-8 12-6c5-16 22-13 26-3q12-2 14 9z"/>
-            <path fill="#a3d6ae" d="M0 154Q60 129 172 155T376 134Q420 115 500 119V205H0Z"/>
-            <path fill="#68b68d" d="M0 142Q65 135 189 172T388 150L500 128V205H0Z"/>
-            <path fill="#237e61" d="M0 197Q85 178 162 181Q249 182 337 153T500 147V205H0Z"/>
-            <path fill="none" stroke="#f8e4ac" stroke-width="2" d="M126 206Q260 197 346 168T506 164"/>
-            <ellipse cx="356" cy="177" rx="113" ry="14" fill="#125741" opacity=".55"/>
+            <rect width="500" height="205" fill="url(#velvet)"/>
+            <rect width="500" height="205" fill="url(#weave)"/>
+            <rect width="500" height="205" fill="url(#suits)" opacity=".06"/>
+            <g fill="none" stroke="url(#brass)">
+              <path d="M-12 150Q241 244 512 149" stroke-width="2.5"/>
+              <path d="M-12 143Q241 237 512 142" stroke-width="1" opacity=".8"/>
+              <path d="M-12 160Q241 254 512 159" stroke-width="3" stroke-dasharray="1.8 6" opacity=".7"/>
+            </g>
+            <g fill="#fbd38a" transform="translate(46 143) scale(.85)">
+              <use href="#spade"/><use href="#heart" x="30"/><use href="#club" x="60"/><use href="#diamond" x="90"/>
+            </g>
+            <ellipse cx="356" cy="177" rx="113" ry="14" fill="#032824" opacity=".55"/>
             <image id="coverKing" width="101" height="140" transform="translate(265 53) rotate(-13)"/>
             <image id="coverAce" width="103" height="143" transform="translate(354 29) rotate(12)"/>
             <use href="#chip" x="283" y="179" color="#c8443e"/>
@@ -58,7 +76,7 @@
             <use href="#chip" x="329" y="185" color="#e59821"/>
             <use href="#chip" x="329" y="174" color="#e59821"/>
             <use href="#spark" x="247" y="98" color="#e5ac32"/>
-            <use href="#spark" x="339" y="22" color="#509f7d"/>
+            <use href="#spark" x="339" y="22" color="#ffe593"/>
             <use href="#spark" x="463" y="132" color="white"/>
           </svg>
           <div><h1><span data-zh="21 点">Blackjack</span></h1><p><span data-zh="越接近 21 点越好，别爆牌！">Beat the dealer without going over 21.</span></p></div>

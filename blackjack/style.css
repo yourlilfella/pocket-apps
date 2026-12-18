@@ -195,3 +195,6 @@ dialog form { margin-top:20px }
   :lang(en) .betrow button { font-size:13px; padding-inline:4px }
   :lang(en) #result button { font-size:14px }
 }
+header h1 { color:#fff4d8; text-shadow:0 2px 2px #002b2790 }
+header p { color:#ecfff4 }
+header div { top:15%; width:40cqi }
