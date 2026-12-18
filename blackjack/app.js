@@ -63,6 +63,34 @@ function paintCards() {
 }
 paintCards();
 
+let english = true;
+const t = (en, zh) => english ? en : zh;
+const englishSuits = { '♥': 'hearts', '♦': 'diamonds', '♣': 'clubs', '♠': 'spades' };
+const results = { '投降': 'Surrender', '爆牌': 'Bust', '平局': 'Push', '庄家天生 21 点': 'Dealer blackjack', '天生 21 点': 'Blackjack!', '赢': 'Win', '输': 'Loss' };
+const outcome = result => t(results[result], result);
+const bankError = () => t('Enter a whole number from 1 to 999,999,999.', '请输入 1 到 999,999,999 之间的整数。');
+const labels = Array.from(document.querySelectorAll('[data-zh]'), el => [el, el.textContent]);
+
+$('language').onclick = () => {
+  english = !english;
+  document.documentElement.lang = t('en', 'zh-CN');
+  document.title = t('Blackjack', '21 点') + ' · Pocket Apps';
+  $('language').textContent = t('中文', 'English');
+  $('language').lang = t('zh-CN', 'en');
+  for (const [el, en] of labels) el.textContent = t(en, el.dataset.zh);
+  if ($('error').textContent) $('error').textContent = bankError();
+  if (!game) return;
+  for (const chip of chips.children) {
+    chip.setAttribute('aria-label', t('Bet ', '下注 ') + format(Number(chip.value)));
+  }
+  if (game.phase === 'betting') {
+    $('dealer').querySelector('.caption').textContent = t('Dealer', '庄家');
+    updateBet();
+  } else if (!moving) {
+    render();
+  }
+};
+
 const initial = $('initial'), amount = $('amount'), chips = $('chips');
 const presets = document.querySelectorAll('.presets button');
 const actions = document.querySelectorAll('[data-action]');
@@ -101,7 +129,7 @@ $('buyin').onsubmit = e => {
   e.preventDefault();
   const bank = parse(initial);
   if (!bank || bank > 999999999) {
-    $('error').textContent = '请输入 1 到 999,999,999 之间的整数。';
+    $('error').textContent = bankError();
     return;
   }
   enableAudio();
@@ -115,7 +143,7 @@ $('buyin').onsubmit = e => {
     chip.className = 'chip';
     chip.style.backgroundImage = 'url(' + Artwork.chip(chips.children.length) + ')';
     chip.value = n;
-    chip.setAttribute('aria-label', '下注 ' + format(n));
+    chip.setAttribute('aria-label', t('Bet ', '下注 ') + format(n));
     const label = n >= 1000000 ? n / 1000000 + 'M' : n >= 1000 ? n / 1000 + 'k' : n;
     if (String(label).length > 3) chip.classList.add('compact');
     chip.innerHTML = '<span>' + label + '</span>';
@@ -136,9 +164,9 @@ function startBetting() {
   amount.value = '';
   $('betting').hidden = false;
   $('play').hidden = true;
-  $('dealer').innerHTML = '<div class="hand"><div class="caption">庄家</div><div class="cards empty"><div class="card"></div><div class="card"></div></div></div>';
+  $('dealer').innerHTML = '<div class="hand"><div class="caption">' + t('Dealer', '庄家') + '</div><div class="cards empty"><div class="card"></div><div class="card"></div></div></div>';
   $('player').className = '';
-  $('player').innerHTML = '<div id="target"><span>拖入筹码</span><strong></strong></div>';
+  $('player').innerHTML = '<div id="target"><span></span><strong></strong></div>';
   updateBet();
 }
 
@@ -159,7 +187,7 @@ function updateBet() {
   const invalid = n > game.balance || (!n && !!amount.value);
   const pending = invalid ? 0 : n;
   showStats(pending);
-  $('target').firstElementChild.textContent = pending ? '本局下注' : '拖入筹码';
+  $('target').firstElementChild.textContent = pending ? t('Bet', '本局下注') : t('Drop chips here', '拖入筹码');
   $('target').lastElementChild.textContent = pending ? format(pending) : '';
   $('deal').disabled = !pending;
   $('repeat').hidden = !game.lastBet;
@@ -169,8 +197,10 @@ function updateBet() {
   $('undo').disabled = !historyBets.length;
   for (const chip of chips.children) chip.disabled = pending + Number(chip.value) > game.balance;
   $('betHint').classList.toggle('bad', invalid);
-  $('betHint').textContent = invalid ? '请输入 1 到 ' + format(Math.floor(game.balance)) + ' 之间的整数' :
-    '点击筹码或拖到牌桌，也可以直接输入金额';
+  const limit = format(Math.floor(game.balance));
+  $('betHint').textContent = invalid ?
+    t('Enter a whole number from 1 to ' + limit, '请输入 1 到 ' + limit + ' 之间的整数') :
+    t('Tap or drag a chip, or enter a bet.', '点击筹码或拖到牌桌，也可以直接输入金额');
 }
 
 function setBet(n) {
@@ -268,7 +298,7 @@ let moving = false;
 
 function cardHTML(card, incoming) {
   if (!seen.has(card)) return '<div class="card waiting" aria-hidden="true"></div>';
-  const name = card === back ? '暗牌' : suits[card.suit] + card.rank;
+  const name = card === back ? t('Face-down card', '暗牌') : t(card.rank + ' of ' + englishSuits[card.suit], suits[card.suit] + card.rank);
   const css = card === incoming ? ' arriving' : '';
   return '<img class="card' + css + '" draggable="false" alt="' + name +
     '" src="' + Artwork.card(card.rank, card.suit) + '">';
@@ -288,14 +318,14 @@ function drawTable(incoming) {
   const { phase, hands, dealer, index } = game;
   const multi = hands.length > 1;
   const shown = seen.has(dealer[1]) ? dealer : [dealer[0], back];
-  $('dealer').innerHTML = handHTML('庄家', shown, false, '', incoming);
+  $('dealer').innerHTML = handHTML(t('Dealer', '庄家'), shown, false, '', incoming);
   $('player').className = multi ? 'multi' : '';
   $('player').innerHTML = hands.map((h, i) => {
     const active = phase === 'playing' && index === i && !moving;
     let info = '';
-    if (multi) info = phase === 'done' ? h.result + ' ' + signed(h.net) :
-      (score(h.cards.filter(c => seen.has(c))).total > 21 ? '爆牌' : '下注 ' + format(h.bet));
-    return handHTML(multi ? '第 ' + (i + 1) + ' 手' : '你的牌', h.cards, active, info, incoming);
+    if (multi) info = phase === 'done' ? outcome(h.result) + ' ' + signed(h.net) :
+      (score(h.cards.filter(c => seen.has(c))).total > 21 ? t('Bust', '爆牌') : t('Bet ', '下注 ') + format(h.bet));
+    return handHTML(multi ? t('Hand ' + (i + 1), '第 ' + (i + 1) + ' 手') : t('Your hand', '你的牌'), h.cards, active, info, incoming);
   }).join('');
 }
 
@@ -349,7 +379,7 @@ function render() {
     $('actions').hidden = false;
     for (const b of actions) b.disabled = true;
     $('turn').className = '';
-    $('turn').textContent = incoming === dealer[1] ? '庄家亮牌' : '发牌中…';
+    $('turn').textContent = incoming === dealer[1] ? t('Dealer reveals', '庄家亮牌') : t('Dealing…', '发牌中…');
     animateCard(incoming);
     return;
   }
@@ -361,24 +391,24 @@ function render() {
   const turn = $('turn');
   turn.className = '';
   if (phase === 'insurance') {
-    turn.innerHTML = '庄家明牌是 A，要买保险吗？<small>若庄家天生 21 点，保险赔 2:1</small>';
-    $('insurance').lastElementChild.textContent = '买保险 ' + format(lastBet / 2);
+    turn.innerHTML = t('Dealer shows an ace. Take insurance?<small>Insurance pays 2:1 on dealer blackjack.</small>', '庄家明牌是 A，要买保险吗？<small>若庄家天生 21 点，保险赔 2:1</small>');
+    $('insurance').lastElementChild.textContent = t('Insure for ', '买保险 ') + format(lastBet / 2);
   } else if (phase === 'playing') {
-    turn.textContent = multi ? '轮到第 ' + (index + 1) + ' 手' : '轮到你了';
-    if (insurance) turn.innerHTML += '<small>保险 ' + signed(insuranceNet) + '</small>';
+    turn.textContent = multi ? t('Play hand ' + (index + 1), '轮到第 ' + (index + 1) + ' 手') : t('Your turn', '轮到你了');
+    if (insurance) turn.innerHTML += t('<small>Insurance ', '<small>保险 ') + signed(insuranceNet) + '</small>';
   } else if (phase === 'dealer') {
-    turn.textContent = score(dealer).total > 21 ? '庄家爆牌' : '庄家亮牌';
+    turn.textContent = score(dealer).total > 21 ? t('Dealer busts', '庄家爆牌') : t('Dealer reveals', '庄家亮牌');
     timer = setTimeout(() => { game.dealerStep(); render(); }, 405);
   } else {
     const lost = balance < 1;
-    const description = multi ? '本局合计' :
-      (score(dealer).total > 21 && hands[0].result === '赢' ? '庄家爆牌，你赢了' : hands[0].result);
+    const description = multi ? t('Round total', '本局合计') :
+      (score(dealer).total > 21 && hands[0].result === '赢' ? t('Dealer busts. You win!', '庄家爆牌，你赢了') : outcome(hands[0].result));
     turn.textContent = description + '　' + signed(net);
     turn.className = net > 0 ? 'positive' : net < 0 ? 'negative' : '';
-    if (insurance) turn.innerHTML += '<small>含保险 ' + signed(insuranceNet) + '</small>';
-    if (lost) turn.innerHTML += '<small>可用筹码不足 1 枚，请重新开始。</small>';
+    if (insurance) turn.innerHTML += t('<small>Includes insurance ', '<small>含保险 ') + signed(insuranceNet) + '</small>';
+    if (lost) turn.innerHTML += t('<small>Less than one chip left. Restart to play again.</small>', '<small>可用筹码不足 1 枚，请重新开始。</small>');
     $('next').hidden = lost;
     $('again').hidden = !lost && lastBet > balance;
-    $('again').textContent = lost ? '重新开始' : '再押 ' + format(lastBet);
+    $('again').textContent = lost ? t('Restart', '重新开始') : t('Bet again · ', '再押 ') + format(lastBet);
   }
 }

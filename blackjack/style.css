@@ -181,3 +181,17 @@ dialog form { margin-top:20px }
     #actions button { min-height:42px }
   }
 }
+
+#language { margin-left:auto }
+:lang(en) header div { width:40cqi }
+:lang(en) h1 { font-size:7.5cqi; letter-spacing:-.03em }
+:lang(en) header p { font-size:3.35cqi; line-height:1.3 }
+:lang(en) .print b { letter-spacing:.01em }
+:lang(en) .betrow button { white-space:nowrap }
+:lang(en) #actions button { padding-inline:2px; font-size:clamp(13px,3.6cqi,16px) }
+:lang(en) #actions button:nth-child(-n+2) { font-size:18px }
+@media (max-width:390px) {
+  nav a,nav button { padding-inline:6px; font-size:14px }
+  :lang(en) .betrow button { font-size:13px; padding-inline:4px }
+  :lang(en) #result button { font-size:14px }
+}

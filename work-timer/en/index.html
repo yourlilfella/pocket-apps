@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ecf4ed">
-  <title data-alt="上班激励器">Work Timer</title>
+  <title data-alt="上班激励器">Workday Motivator</title>
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -28,6 +28,8 @@
     .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
     .heading { position: absolute; left: 7.5%; top: 19%; }
     h1 { font-size: clamp(24px, 7.4cqi, 36px); line-height: 1.25; letter-spacing: .025em; }
+    html:lang(en) h1 { width: 44cqi; font-size: 6.5cqi; letter-spacing: -.02em; line-height: 1.04; }
+    html:lang(en) #intro { top: 14%; }
     .schedule { margin-top: 2cqi; font-size: clamp(11px, 3.15cqi, 15px); color: #456961; }
     #countdown { top: 14%; }
     #remaining { font-size: clamp(12px, 3.3cqi, 16px); color: #345d54; font-weight: 600; }
@@ -207,7 +209,7 @@
         <use href="#daisy" x="437" y="192"/><use href="#daisy" x="464" y="171"/><use href="#daisy" x="288" y="162"/>
       </svg>
       <div class="heading" id="intro">
-        <h1 data-alt="上班激励器">Work Timer</h1>
+        <h1 data-alt="上班激励器">Workday Motivator</h1>
         <p class="schedule" data-alt="每两周 10 个工作日">10 workdays per fortnight</p>
       </div>
       <div class="heading" id="countdown" hidden>
@@ -295,8 +297,6 @@
     let english = document.documentElement.lang === 'en-AU';
     const t = (zh, en) => english ? en : zh;
     // Keep the same shift and form elements, including any unsaved input.
-    const timerRoot = new URL(english ? '../' : './', location.href);
-    if (location.protocol.startsWith('http')) byId('apps').href = new URL('../', timerRoot);
     byId('language').addEventListener('click', () => {
       english = !english;
       document.documentElement.lang = t('zh-CN', 'en-AU');
@@ -313,9 +313,6 @@
         const label = element.getAttribute('aria-label');
         element.setAttribute('aria-label', element.dataset.altLabel);
         element.dataset.altLabel = label;
-      }
-      if (location.protocol === 'https:' || location.protocol === 'http:') {
-        try { history.replaceState(null, '', new URL(t('./', 'en/'), timerRoot)); } catch {}
       }
       render();
     });
@@ -521,4 +518,3 @@
   </script>
 </body>
 </html>
-

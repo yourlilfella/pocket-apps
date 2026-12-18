@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eff5ed">
-  <title>21 点 · Pocket Apps</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <title>Blackjack · Pocket Apps</title>
+  <link rel="stylesheet" href="style.css?v=3">
   <script defer src="game.js"></script>
   <script defer src="art.js"></script>
-  <script defer src="app.js?v=2"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
   <div class="shell">
@@ -17,9 +17,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
         Pocket Apps
       </a>
+      <button id="language" lang="zh-CN">中文</button>
       <button id="rules">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.3 12 14m0 3h.01"/></svg>
-        玩法
+        <span data-zh="玩法">Rules</span>
       </button>
     </nav>
     <main>
@@ -60,87 +61,87 @@
             <use href="#spark" x="339" y="22" color="#509f7d"/>
             <use href="#spark" x="463" y="132" color="white"/>
           </svg>
-          <div><h1>21 点</h1><p>越接近 21 点越好，别爆牌！</p></div>
+          <div><h1><span data-zh="21 点">Blackjack</span></h1><p><span data-zh="越接近 21 点越好，别爆牌！">Beat the dealer without going over 21.</span></p></div>
         </header>
         <form id="buyin">
-          <label for="initial">初始本金</label>
+          <label for="initial"><span data-zh="初始本金">Starting balance</span></label>
           <div class="field">
             <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>
             <input id="initial" required inputmode="numeric" autocomplete="off" maxlength="13" value="5,000">
-            枚筹码
+            <span data-zh="枚筹码">chips</span>
           </div>
           <div class="presets">
             <button type="button">1,000</button><button type="button">5,000</button>
             <button type="button">10,000</button><button type="button">50,000</button>
           </div>
           <p class="error" role="alert" id="error"></p>
-          <button class="primary">开始游戏 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-          <p class="note">筹码面额随本金调整 · 仅使用虚拟筹码</p>
+          <button class="primary"><span data-zh="开始游戏">Start game</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          <p class="note"><span data-zh="筹码面额随本金调整 · 仅使用虚拟筹码">Virtual chips only. Chip values scale with your balance.</span></p>
         </form>
       </section>
       <section hidden id="game">
         <div id="stats">
-          <div>可用筹码<strong id="balance"></strong></div>
-          <div>本局下注<strong id="stake"></strong></div>
-          <div>累计盈亏<strong id="profit"></strong></div>
+          <div><span data-zh="可用筹码">Balance</span><strong id="balance"></strong></div>
+          <div><span data-zh="本局下注">Bet</span><strong id="stake"></strong></div>
+          <div><span data-zh="累计盈亏">Net gain</span><strong id="profit"></strong></div>
         </div>
         <div id="felt">
           <div id="deck" aria-hidden="true"></div>
           <div id="dealer"></div>
-          <div class="print"><b>天生 21 点赔 3:2</b><span>庄家 16 点及以下要牌，17 点停牌（含软 17）</span></div>
+          <div class="print"><b><span data-zh="天生 21 点赔 3:2">Blackjack pays 3:2</span></b><span><span data-zh="庄家 16 点及以下要牌，17 点停牌（含软 17）">Dealer hits on 16 and stands on all 17s.</span></span></div>
           <div id="player"></div>
         </div>
         <div id="panel">
           <div id="betting">
             <div class="betrow">
-              <label for="amount">下注</label>
+              <label for="amount"><span data-zh="下注">Bet</span></label>
               <input id="amount" inputmode="numeric" placeholder="0" maxlength="15" autocomplete="off">
-              <button id="all">全押</button><button id="undo">撤销</button><button id="clear">清空</button>
+              <button id="all"><span data-zh="全押">All in</span></button><button id="undo"><span data-zh="撤销">Undo</span></button><button id="clear"><span data-zh="清空">Clear</span></button>
             </div>
             <div id="chips"></div>
             <p id="betHint" class="note" role="status"></p>
             <div class="buttons">
-              <button id="repeat">同上局</button><button id="deal" class="primary">发牌</button>
+              <button id="repeat"><span data-zh="同上局">Repeat bet</span></button><button id="deal" class="primary"><span data-zh="发牌">Deal</span></button>
             </div>
           </div>
           <div id="play" hidden>
             <p id="turn" role="status"></p>
             <div id="actions" class="buttons">
-              <button data-action="hit" class="primary">要牌</button>
-              <button data-action="stand" class="gold">停牌</button>
-              <button data-action="double">加倍</button>
-              <button data-action="split">分牌</button>
-              <button data-action="surrender">投降</button>
+              <button data-action="hit" class="primary"><span data-zh="要牌">Hit</span></button>
+              <button data-action="stand" class="gold"><span data-zh="停牌">Stand</span></button>
+              <button data-action="double"><span data-zh="加倍">Double</span></button>
+              <button data-action="split"><span data-zh="分牌">Split</span></button>
+              <button data-action="surrender"><span data-zh="投降">Surrender</span></button>
             </div>
             <div id="insurance" class="buttons">
-              <button data-action="decline">不买</button><button data-action="insure" class="primary"></button>
+              <button data-action="decline"><span data-zh="不买">No thanks</span></button><button data-action="insure" class="primary"></button>
             </div>
             <div id="result" class="buttons">
-              <button id="next">重新下注</button><button id="again" class="primary"></button>
+              <button id="next"><span data-zh="重新下注">New bet</span></button><button id="again" class="primary"></button>
             </div>
           </div>
         </div>
       </section>
     </main>
-    <button id="reset" hidden>重新开始</button>
+    <button id="reset" hidden><span data-zh="重新开始">Restart</span></button>
   </div>
   <dialog id="help" aria-labelledby="helpTitle">
-    <h2 id="helpTitle">21 点玩法</h2>
-    <p>用 6 副牌和庄家比点数，越接近 21 点越好。超过 21 点立即输。J、Q、K 算 10 点，A 算 1 或 11 点。软 17 指有一张 A 算 11 点的 17 点。</p>
-    <p><b>庄家</b>　明牌为 A 或 10 点时先检查是否天生 21 点。16 点及以下必须要牌，17 点及以上停牌，含软 17。</p>
-    <p><b>赔率</b>　起手 A 加 10 点为天生 21 点，赢 1.5 倍下注。普通赢牌赚 1 倍，平局退回下注。分牌后的 21 点算普通牌。</p>
-    <p><b>要牌 / 停牌</b>　再要一张，或保留当前点数。达到 21 点自动停牌。</p>
-    <p><b>加倍</b>　两张牌时可追加等额筹码，只补一张。分牌后也能加倍。</p>
-    <p><b>分牌</b>　两张同点值的牌可再押一份，拆成两手依次玩，最多四手。分 A 后每手只补一张，不能再分。</p>
-    <p><b>保险</b>　庄家明牌为 A 时，可用下注的一半买保险。庄家天生 21 点则保险赔 2:1，否则失去保险费。</p>
-    <p><b>投降</b>　庄家排除天生 21 点后，未分牌的起手可放弃，收回一半下注。</p>
-    <p>每局至少押 1 枚，按整数下注。结算保留半枚筹码。关闭或离开页面后本局不保存。</p>
-    <form method="dialog"><button class="primary">知道了</button></form>
+    <h2 id="helpTitle"><span data-zh="21 点玩法">How to play Blackjack</span></h2>
+    <p><span data-zh="用 6 副牌和庄家比点数，越接近 21 点越好。超过 21 点立即输。J、Q、K 算 10 点，A 算 1 或 11 点。软 17 指有一张 A 算 11 点的 17 点。">Get closer to 21 than the dealer without going over. This game uses six decks. Face cards count as 10. An ace counts as 1 or 11. A soft 17 includes an ace worth 11.</span></p>
+    <p><b><span data-zh="庄家">Dealer</span></b>　<span data-zh="明牌为 A 或 10 点时先检查是否天生 21 点。16 点及以下必须要牌，17 点及以上停牌，含软 17。">The dealer checks for blackjack with an ace or a ten-value card showing, hits on 16 or less and stands on all 17s.</span></p>
+    <p><b><span data-zh="赔率">Payouts</span></b>　<span data-zh="起手 A 加 10 点为天生 21 点，赢 1.5 倍下注。普通赢牌赚 1 倍，平局退回下注。分牌后的 21 点算普通牌。">An ace and a ten-value card on the first deal make blackjack, which pays 3:2. Other wins pay 1:1. A tie returns your bet. A 21 after splitting counts as a regular hand.</span></p>
+    <p><b><span data-zh="要牌 / 停牌">Hit or stand</span></b>　<span data-zh="再要一张，或保留当前点数。达到 21 点自动停牌。">Take another card or keep your total. You stand automatically at 21.</span></p>
+    <p><b><span data-zh="加倍">Double</span></b>　<span data-zh="两张牌时可追加等额筹码，只补一张。分牌后也能加倍。">Double a two-card bet and take exactly one more card. You can also double after splitting.</span></p>
+    <p><b><span data-zh="分牌">Split</span></b>　<span data-zh="两张同点值的牌可再押一份，拆成两手依次玩，最多四手。分 A 后每手只补一张，不能再分。">With two cards of equal value, match your bet to play two hands. You can play up to four hands. Split aces receive just one more card each and cannot be split again.</span></p>
+    <p><b><span data-zh="保险">Insurance</span></b>　<span data-zh="庄家明牌为 A 时，可用下注的一半买保险。庄家天生 21 点则保险赔 2:1，否则失去保险费。">If the dealer shows an ace, you can bet half your stake on the dealer having blackjack. Insurance pays 2:1 if the dealer has blackjack. Otherwise you lose the insurance bet.</span></p>
+    <p><b><span data-zh="投降">Surrender</span></b>　<span data-zh="庄家排除天生 21 点后，未分牌的起手可放弃，收回一半下注。">Once the dealer has ruled out blackjack, you can give up your original two-card hand for half your bet back. You cannot surrender after splitting.</span></p>
+    <p><span data-zh="每局至少押 1 枚，按整数下注。结算保留半枚筹码。关闭或离开页面后本局不保存。">Bet at least one whole chip. Payouts can include half chips. Leaving or closing this page ends your game.</span></p>
+    <form method="dialog"><button class="primary"><span data-zh="知道了">Got it</span></button></form>
   </dialog>
   <dialog id="confirm" aria-labelledby="confirmTitle">
-    <h2 id="confirmTitle">重新开始？</h2>
-    <p>当前牌局、筹码和累计盈亏都会清空。</p>
-    <form method="dialog" class="buttons"><button>继续玩</button><button value="reset" class="primary">重新开始</button></form>
+    <h2 id="confirmTitle"><span data-zh="重新开始？">Restart game?</span></h2>
+    <p><span data-zh="当前牌局、筹码和累计盈亏都会清空。">This clears your current hand, chips and overall result.</span></p>
+    <form method="dialog" class="buttons"><button><span data-zh="继续玩">Keep playing</span></button><button value="reset" class="primary"><span data-zh="重新开始">Restart</span></button></form>
   </dialog>
 </body>
 </html>

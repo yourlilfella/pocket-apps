@@ -1,13 +1,10 @@
-# pocket-apps
+# Pocket Apps
 
-Small browser apps for everyday use
+[Browse all apps](https://yourlilfella.github.io/pocket-apps/)
 
-## Open an app
+- [Workday Motivator](https://yourlilfella.github.io/pocket-apps/work-timer/en/) tracks time, take-home pay and super during a shift.
+- [Blackjack](https://yourlilfella.github.io/pocket-apps/blackjack/) lets you play against the dealer with virtual chips.
+- [Guitar Vault](https://yourlilfella.github.io/pocket-apps/guitar%20vault/) lets you explore the collection and flip each card for its story.
+- [Decision Wheel](https://yourlilfella.github.io/pocket-apps/decision-wheel/) picks from options you enter.
 
-You can open each app directly from here.
-
-- **[直接打开上班激励器 · Open Work Timer](https://yourlilfella.github.io/pocket-apps/work-timer/)** — 查看下班倒计时、已工作时长、税后收入和 Super。
-- **[Open Work Timer (English version)](https://yourlilfella.github.io/pocket-apps/work-timer/en/)**
-- **[直接打开 21 点](https://yourlilfella.github.io/pocket-apps/blackjack/)** — 自定本金，用虚拟筹码玩 21 点，支持分牌、加倍、保险和投降。
-
-[浏览全部小工具 · Pocket Apps](https://yourlilfella.github.io/pocket-apps/)
+All apps open in English. Workday Motivator, Blackjack and Decision Wheel also offer Chinese in the app.
