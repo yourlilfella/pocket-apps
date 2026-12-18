@@ -177,13 +177,24 @@ input{font-size:21px}
   .wheel{width:min(68%,max(185px,calc(100svh - 375px)))}
   #entries{max-height:102px}
 }
+.brand{display:flex;flex-direction:column;align-items:flex-start}
+#menu{display:inline-flex;gap:7px;align-items:center;min-height:40px;padding:0 5px;color:#393970;font-size:20px;text-decoration:none;text-shadow:1px 1px #fff;border-radius:6px}
+#menu:hover,#menu:focus-visible{background:#ffffff70;text-decoration:underline}
+#menu svg{width:17px;height:17px;fill:currentColor;stroke:none}
+@media(max-width:800px),(max-height:710px){
+  #menu{min-height:34px;font-size:17px;padding-left:1px}
+  #menu svg{width:15px;height:15px}
+}
 </style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
 <header>
+<div class="brand">
+<a id="menu" href="../index.html" aria-label="Back to Pocket Apps"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6 1h3v3H7v2h8v4H7v2h2v3H6v-2H4v-2H2V9H0V7h2V5h2V3h2z"/></svg><span>Pocket Apps</span></a>
 <h1 aria-label="Decision Wheel"><canvas id="logo"></canvas></h1>
+</div>
 <div class="tools">
 <button class="raised" id="language" lang="zh-CN">中文</button>
 <button class="raised" id="sound" aria-label="关闭音效"><svg viewBox="0 0 20 20"><path d="M1 7h4V5h2V3h3v14H7v-2H5v-2H1z"/><path id="waves" d="M12 6h2v2h1v4h-1v2h-2v-2h1V8h-1zM15 3h2v2h1v2h1v6h-1v2h-1v2h-2v-2h1v-2h1V7h-1V5h-1z"/><path id="mute" d="M12 7h2v2h2V7h2v2h-2v2h2v2h-2v-2h-2v2h-2v-2h2V9h-2z"/></svg></button>
@@ -250,6 +261,8 @@ function labelOption(input,i){
   input.nextElementSibling.setAttribute('aria-label',tr('Remove option ','删除选项 ')+index);
 }
 function translate(){
+  $('#menu span').textContent=tr('Pocket Apps','返回菜单');
+  $('#menu').setAttribute('aria-label',tr('Back to Pocket Apps','返回 Pocket Apps 菜单'));
   document.documentElement.lang=english?'en':'zh-CN';
   const lang=$('#language');
   lang.textContent=tr('中文','EN');
