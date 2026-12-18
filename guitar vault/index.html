@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#141215">
+  <title>Guitar Vault</title>
+  <link rel="stylesheet" href="vault.css">
+  <script src="cards/collection.js" defer></script>
+  <script src="vault.js" defer></script>
+</head>
+<body class="locked">
+  <section id="gate" aria-label="Guitar Vault entrance">
+    <div class="hall" aria-hidden="true">
+      <div class="architecture"></div>
+      <div class="leaf left"></div><div class="leaf right"></div>
+      <div class="flame"></div><div class="flame"></div>
+    </div>
+    <div class="invitation">
+      <h1 aria-label="Guitar Vault"><span class="logo" aria-hidden="true"></span></h1>
+      <button id="enter" type="button" aria-label="Enter the Vault">
+        <span class="plate"><span class="play"></span><span id="enterText" aria-hidden="true"></span></span>
+      </button>
+    </div>
+    <a class="apps" href="../index.html"><span aria-hidden="true">‹</span> Pocket Apps</a>
+  </section>
+  <main inert>
+    <header>
+      <div class="brand">
+        <button id="exit" class="icon" aria-label="Return to the entrance" title="Return to the entrance">
+          <svg viewBox="0 0 24 24"><path d="M10 4v3H7v3H4v4h3v3h3v3h3v-4h-3v-2h11v-4H10V8h3V4z"/></svg>
+        </button>
+        <h2 class="wordmark" aria-label="Guitar Vault"></h2>
+      </div>
+      <nav id="filters" aria-label="Filter by collection status"></nav>
+    </header>
+    <section id="shelves" aria-label="Guitar cards"></section>
+    <div class="finial" aria-hidden="true">◆</div>
+  </main>
+  <dialog aria-label="Guitar card" id="viewer">
+    <button class="icon" id="close" aria-label="Close card" title="Close">
+      <svg viewBox="0 0 24 24"><path d="M4 3l17 17m0-17L4 20" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+    </button>
+    <div class="focus">
+      <button id="flip" type="button" aria-pressed="false">
+        <span id="faces">
+          <img id="front" alt="" draggable="false">
+          <img id="back" alt="" draggable="false">
+        </span>
+      </button>
+      <div class="controls">
+        <button class="icon" id="prev" aria-label="Previous guitar">
+          <svg viewBox="0 0 24 24"><path d="M15 3h4v4h-4v4h-4v2h4v4h4v4h-4v-3h-4v-4H7v-4h4V6h4z"/></svg>
+        </button>
+        <div class="caption" aria-live="polite"><span id="position"></span><span id="hint"></span></div>
+        <button class="icon" id="next" aria-label="Next guitar">
+          <svg viewBox="0 0 24 24"><path d="M15 3h4v4h-4v4h-4v2h4v4h4v4h-4v-3h-4v-4H7v-4h4V6h4z"/></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
